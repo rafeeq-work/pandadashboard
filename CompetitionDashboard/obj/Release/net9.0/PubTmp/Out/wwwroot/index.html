@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Competition Dashboard | e-Copon</title>
+   <link rel="shortcut icon" href="https://e-copon.com/site/themes/ecopoun/assets/img/favicon.png">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+  <style>
+    :root {
+      --primary: #005D9A;
+      --secondary: #9A005D;
+      --light-bg: #f9fafc;
+      --card-bg: #ffffff;
+      --text-dark: #333;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: var(--light-bg);
+      color: var(--text-dark);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      background-color: #a2d1ef;
+      padding: 15px 0;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    header img {
+      /*height: 50px;*/
+    }
+
+    h2 {
+      color: var(--primary);
+      margin-top: 30px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      width: 650px;
+      text-align: center;
+      margin-top: 25px;
+    }
+
+    input, select, button {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      margin: 5px;
+    }
+
+    button {
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: var(--secondary);
+    }
+
+    #loader {
+      display: none;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid var(--primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      margin: 20px auto;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    #chartContainer {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    #counts {
+      margin-top: 20px;
+      font-weight: 500;
+      color: var(--primary);
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 10px;
+      color: #777;
+      font-size: 13px;
+    }
+.panda {
+          margin-left: 20%;
+      }
+  </style>
+</head>
+<body>
+    <header>
+        <img src="https://e-copon.com/site/themes/ecopoun/assets/img/logo-dark.png" alt="e-Copon Logo">
+        <img src="https://www.panda.com.sa/logo.svg" alt="e-Copon panda" class="panda">
+    </header>
+
+  <h2>Competition Participation Dashboard</h2>
+
+  <div class="card">
+    <div>
+      <input style="display: none;" type="text" id="competitionName" placeholder="Enter competition name" value="Clix anniversary campaign" />
+      <button onclick="loadData()">Get Results</button>
+      <select id="chartType">
+          <option value="doughnut">Doughnut Chart</option>
+          <option value="bar">Bar Chart</option>        
+        <option value="line">Line Chart</option>
+      </select>
+    </div>
+
+    <div id="loader"></div>
+    <div id="chartContainer">
+      <canvas id="chart"></canvas>
+    </div>
+    <h4 id="counts"></h4>
+  </div>
+
+  <footer>
+    © 2025 e-Copon | All Rights Reserved
+  </footer>
+
+  <script>
+  const ctx = document.getElementById('chart').getContext('2d');
+  let chart;
+  let lastCompetition = ''; // store last competition name
+  let lastData = null;      // store last fetched data
+
+  // Event listener for chart type change
+  document.getElementById('chartType').addEventListener('change', () => {
+    if (lastData && lastCompetition) {
+      renderChart(lastCompetition, lastData);
+    }
+  });
+
+  async function loadData() {
+    let name = document.getElementById('competitionName').value;
+    const loader = document.getElementById('loader');
+    const counts = document.getElementById('counts');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let qname = urlParams.get('q'); // Returns "John"
+    if (qname) {
+      name = qname;
+    }
+
+    if (!name) {
+      alert('Please enter a competition name.');
+      return;
+    }
+
+    loader.style.display = 'block';
+    counts.textContent = '';
+
+      try {
+       //const res = await fetch(`/api/competition?name=${encodeURIComponent(name)}`);
+         const res = await fetch(`/Pandadashboard/api/competition?name=${encodeURIComponent(name)}`); // iis deployment
+      const data = await res.json();
+
+      lastCompetition = name; // save for future redraws
+      lastData = data;
+
+      renderChart(name, data);
+
+    } catch (error) {
+      alert('Error loading data: ' + error.message);
+      console.error(error);
+    } finally {
+      loader.style.display = 'none';
+    }
+  }
+
+  function renderChart(name, data) {
+    const type = document.getElementById('chartType').value;
+    const counts = document.getElementById('counts');
+
+    const free = data.freeParticipations || data.FreeParticipations || 0;
+    const scan = data.totalScanning || data.TotalScanning || 0;
+
+    counts.textContent = `Free Participations: ${free} | Scanned Participations: ${scan}`;
+
+    const labels = ['Free Participations', 'Scanned Participations'];
+    const values = [free, scan];
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+      type: type,
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Competition Stats',
+          data: values,
+          backgroundColor: ['#005D9A', '#9A005D'],
+          borderColor: ['#003E6E', '#6E0040'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          datalabels: {
+            color: '#fff',
+            anchor: 'end',
+            align: 'start',
+            formatter: (value) => value
+          },
+          legend: { display: true, position: 'bottom' },
+          title: {
+            display: true,
+            text: `Participation Overview: ${name}`
+          }
+        },
+        scales: type === 'bar' || type === 'line' ? {
+          y: { beginAtZero: true }
+        } : {}
+      },
+      plugins: [ChartDataLabels]
+    });
+      }
+      window.onload = loadData;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+E:\eCoponTool\CompetitionDashboard\obj\Release\net9.0\win-x64\PubTmp\Out\appsettings.Development.json
+E:\eCoponTool\CompetitionDashboard\obj\Release\net9.0\win-x64\PubTmp\Out\appsettings.json
+E:\eCoponTool\CompetitionDashboard\obj\Release\net9.0\win-x64\PubTmp\Out\CompetitionDashboard.pdb
+E:\eCoponTool\CompetitionDashboard\obj\Release\net9.0\win-x64\PubTmp\Out\aspnetcorev2_inprocess.dll
+E:\eCoponTool\CompetitionDashboard\obj\Release\net9.0\win-x64\PubTmp\Out\Microsoft.Data.SqlClient.SNI.dll
+E:\eCoponTool\CompetitionDashboard\obj\Release\net9.0\win-x64\PubTmp\Out\CompetitionDashboard.exe
